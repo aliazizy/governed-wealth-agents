@@ -1,0 +1,14 @@
+import {setTimeout as delay} from 'node:timers/promises';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createApp} from '../server.mjs';
+import {installDemo} from '../lib/demo.mjs';
+import {hashPassword} from '../lib/auth.mjs';
+const dir=await mkdtemp(join(tmpdir(),'kelvin-browser-e2e-'));
+const mockAgents=process.argv.includes('--mock-agents');
+const {server,store}=await createApp({dataDir:dir,...(mockAgents?{batchDelayMs:100,fetchImpl:async()=>{await delay(350);return Response.json({candidates:[{content:{role:'model',parts:[{text:'Browser test double: review generated for the isolated demo family.'}]},finishReason:'STOP'}]})}}:{})});
+await installDemo(store);
+await store.mutate(db=>db.users.push({id:'browser-test',name:'Kelvin Test Principal',email:'browser@kelvin.example',role:'Family principal',admin:true,passwordHash:hashPassword('Kelvin-Browser-Test-2026')}));
+server.listen(3001,'127.0.0.1',()=>console.log('Isolated browser test office at http://localhost:3001'));
+process.on('SIGINT',async()=>{server.close();await rm(dir,{recursive:true,force:true});process.exit()});

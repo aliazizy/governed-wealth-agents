@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {Store} from '../lib/store.mjs';
+import {schemas,validate,summary,roles} from '../lib/schema.mjs';
+import {demoDataset,installDemo,demoPassword} from '../lib/demo.mjs';
+import {verifyPassword} from '../lib/auth.mjs';
+test('complete demo family has valid connected records and downloadable documents',()=>{const db=demoDataset();for(const [collection,schema]of Object.entries(schemas)){assert.ok(db[collection].length>0,collection);for(const record of db[collection])validate(collection,record,db)}assert.equal(db.members.length,5);assert.ok(db.documents.every(d=>Buffer.from(d.versions[0].content,'base64').length===d.versions[0].size));assert.equal(summary(db,{role:roles[0],admin:true}).netWorth,94026500)});
+test('demo installation is idempotent, preserves edited records, and creates twelve usable role accounts',async t=>{const dir=await mkdtemp(join(tmpdir(),'kelvin-demo-test-'));t.after(()=>rm(dir,{recursive:true,force:true}));const store=await new Store(dir).init();await store.mutate(db=>{db.holdings[0].value=123456;db.holdings[0].updatedAt='user-edit';db.users.push({id:'existing-user',name:'Existing user',email:'owner@example.test',role:roles[0],admin:true})});assert.equal((await installDemo(store)).installed,true);assert.equal(store.db.holdings[0].value,123456);const before=JSON.stringify(store.db);assert.equal((await installDemo(store)).installed,false);assert.equal(JSON.stringify(store.db),before);const users=store.db.users.filter(u=>u.demo);assert.equal(users.length,12);assert.ok(users.every(u=>!u.admin&&verifyPassword(demoPassword,u.passwordHash)));assert.equal(store.db.users[0].id,'existing-user')});

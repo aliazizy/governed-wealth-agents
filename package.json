@@ -1,0 +1,17 @@
+{
+  "name": "kelvin-family-office",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check:ai": "node scripts/check-agent.mjs",
+    "test:e2e:gemini": "node scripts/e2e-gemini.mjs",
+    "demo:load": "node scripts/load-demo.mjs",
+    "test:e2e:strategist": "node scripts/e2e-strategist.mjs",
+    "demo:preview": "node scripts/portfolio-preview.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
