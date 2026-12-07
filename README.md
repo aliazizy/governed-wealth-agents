@@ -8,8 +8,6 @@ A wealth-management **demonstration application** showing how specialist AI agen
 
 Built with **Node.js, browser JavaScript and Google Gemini native function calling**. It includes persistent records, twelve stakeholder dashboards, family intake, human-reviewed proposals and reproducible strategy simulations. No npm runtime packages are required.
 
-**Status:** working single-workspace demo with local and Azure demonstration hosting support. It is not a production banking platform, a multi-tenant client service, a trading system or regulated financial advice. All bundled/demo financial assumptions and identities are illustrative.
-
 ## Screenshots
 
 Actual local runs with fictional records and deterministic calculations:
@@ -320,3 +318,7 @@ For recovery, stop the server and take a protected copy of the whole data direct
 ## Licence
 
 The prepared public source release uses the [MIT License](LICENSE), subject to confirmation of publication rights before release. Provider services and third-party material retain their own terms. Only fictional demo fixtures are included; private workspace data and credentials are excluded.
+
+## Project scope and limitations
+
+**Status:** working single-workspace demo with local and Azure demonstration hosting support. It is not a production banking platform, a multi-tenant client service, a trading system or regulated financial advice. All bundled/demo financial assumptions and identities are illustrative.
